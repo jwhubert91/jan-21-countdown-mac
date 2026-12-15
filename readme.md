@@ -24,7 +24,9 @@ swiftc -module-cache-path .build/cache Countdown.swift CountdownTests.swift -o .
 
 ## Revenue
 
-Click **+** or choose **Add Revenue…** in the hourglass menu. The date defaults to today. Enter an optional note and a positive USD amount, then click **Add Revenue** or press Return. Cancel or Escape dismisses the form without saving.
+Click **+** or choose **Add Revenue…** in the hourglass menu. The date defaults to today. Enter an optional note and a positive USD amount, then click **Add** or press Return. Clicking outside the dropdown or pressing Escape dismisses the form without saving.
+
+The entry row stays at the top. Up to four past entries are shown below it, newest date first. Scroll vertically for more and hover over a shortened note to see its full text.
 
 The bar fills at $100,000. The total includes all saved records, including amounts above the goal. The app stores dates, notes and integer cents locally in `~/Library/Application Support/January 21 Countdown/revenue.json`. Only the plus button captures desktop clicks.
 

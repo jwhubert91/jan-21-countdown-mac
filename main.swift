@@ -34,12 +34,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         panel.contentView = face
         // Keep the desktop click-through except for the small hit area over the plus.
         buttonPanel.isOpaque = false
-        buttonPanel.backgroundColor = NSColor.white.withAlphaComponent(0.01)
+        buttonPanel.backgroundColor = .clear
+        buttonPanel.ignoresMouseEvents = false
         buttonPanel.hasShadow = false
         buttonPanel.hidesOnDeactivate = false
-        buttonPanel.level = NSWindow.Level(rawValue: panel.level.rawValue + 1)
+        // Finder receives desktop clicks at the icon level, above the wallpaper.
+        buttonPanel.level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.desktopIconWindow)) + 1)
         buttonPanel.collectionBehavior = panel.collectionBehavior
-        plus.isTransparent = true
+        plus.isBordered = false
         plus.title = "Add revenue"
         plus.toolTip = "Add revenue"
         plus.target = self
@@ -99,6 +101,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             return
         }
         let form = RevenueForm()
+        form.records = (face.ledger?.records ?? []).reversed().sorted { $0.date > $1.date }
         form.onSave = { [unowned self] record in
             var ledger = try RevenueLedger()
             try ledger.save(record)
@@ -108,7 +111,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         popover.contentViewController = form
         let bottom = position == .bottomLeft || position == .bottomRight
         NSApp.activate(ignoringOtherApps: true)
-        popover.show(relativeTo: plus.bounds, of: plus, preferredEdge: bottom ? .maxY : .minY)
+        popover.show(relativeTo: face.bounds, of: face, preferredEdge: bottom ? .maxY : .minY)
     }
 
     func menuNeedsUpdate(_ menu: NSMenu) {

@@ -1,5 +1,24 @@
 import AppKit
 
+struct WidgetPalette {
+    let dark: Bool
+    let top, bottom, gold: NSColor
+    var gradient: NSGradient? { NSGradient(starting: top, ending: bottom) }
+
+    init(_ appearance: NSAppearance) {
+        dark = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+        top = dark
+            ? NSColor(srgbRed: 0.07, green: 0.12, blue: 0.24, alpha: 0.95)
+            : NSColor(srgbRed: 0.19, green: 0.39, blue: 0.67, alpha: 0.95)
+        bottom = dark
+            ? NSColor(srgbRed: 0.17, green: 0.10, blue: 0.28, alpha: 0.95)
+            : NSColor(srgbRed: 0.34, green: 0.23, blue: 0.60, alpha: 0.95)
+        gold = dark
+            ? NSColor(srgbRed: 1, green: 0.81, blue: 0.53, alpha: 1)
+            : NSColor(srgbRed: 1, green: 0.9, blue: 0.59, alpha: 1)
+    }
+}
+
 final class ClockFace: NSView {
     static let size = NSSize(width: 252, height: 172)
     static let addButton = NSRect(x: 204, y: 119, width: 34, height: 34)
@@ -23,18 +42,11 @@ final class ClockFace: NSView {
     override func draw(_ dirtyRect: NSRect) {
         let shape = NSBezierPath(roundedRect: bounds.insetBy(dx: 0.5, dy: 0.5),
                                  xRadius: 20, yRadius: 20)
-        let dark = effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
-        let top = dark
-            ? NSColor(srgbRed: 0.07, green: 0.12, blue: 0.24, alpha: 0.95)
-            : NSColor(srgbRed: 0.19, green: 0.39, blue: 0.67, alpha: 0.95)
-        let bottom = dark
-            ? NSColor(srgbRed: 0.17, green: 0.10, blue: 0.28, alpha: 0.95)
-            : NSColor(srgbRed: 0.34, green: 0.23, blue: 0.60, alpha: 0.95)
-        let gold = dark
-            ? NSColor(srgbRed: 1, green: 0.81, blue: 0.53, alpha: 1)
-            : NSColor(srgbRed: 1, green: 0.9, blue: 0.59, alpha: 1)
+        let palette = WidgetPalette(effectiveAppearance)
+        let dark = palette.dark
+        let gold = palette.gold
         let digits = dark ? NSColor(white: 0.91, alpha: 1) : .white
-        NSGradient(starting: top, ending: bottom)?.draw(in: shape, angle: 25)
+        palette.gradient?.draw(in: shape, angle: 25)
         NSColor.white.withAlphaComponent(dark ? 0.18 : 0.32).setStroke()
         shape.stroke()
 
@@ -79,14 +91,6 @@ final class ClockFace: NSView {
             fill.size.width = max(2, track.width * ledger.fraction)
             gold.setFill()
             NSBezierPath(roundedRect: fill, xRadius: min(4, fill.width / 2), yRadius: 4).fill()
-        }
-        let button = Self.addButton
-        gold.setFill()
-        NSBezierPath(ovalIn: button.insetBy(dx: 4, dy: 4)).fill()
-        bottom.setFill()
-        for (w, h): (CGFloat, CGFloat) in [(12, 2), (2, 12)] {
-            let rect = NSRect(x: button.midX - w / 2, y: button.midY - h / 2, width: w, height: h)
-            NSBezierPath(roundedRect: rect, xRadius: 1, yRadius: 1).fill()
         }
     }
 }
